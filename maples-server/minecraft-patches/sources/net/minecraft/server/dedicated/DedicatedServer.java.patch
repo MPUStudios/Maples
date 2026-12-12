@@ -1,0 +1,20 @@
+--- a/net/minecraft/server/dedicated/DedicatedServer.java
++++ b/net/minecraft/server/dedicated/DedicatedServer.java
+@@ -5,6 +_,8 @@
+ import com.google.common.collect.ImmutableMap.Builder;
+ import com.mojang.datafixers.DataFixer;
+ import com.mojang.logging.LogUtils;
++import io.multipaper.shreddedpaper.commands.ShreddedPaperCommands;
++import net.minewinter.maples.commands.MaplesCommands;
+ import java.io.BufferedReader;
+ import java.io.IOException;
+ import java.io.InputStreamReader;
+@@ -260,6 +_,8 @@
+         }
+         org.purpurmc.purpur.PurpurConfig.registerCommands();
+         // Purpur end - Purpur config files
++        ShreddedPaperCommands.registerCommands(this); // ShreddedPaper
++        MaplesCommands.registerCommands(this); // Maples
+         com.destroystokyo.paper.VersionHistoryManager.INSTANCE.getClass(); // Paper - load version history now
+ 
+         // this.worldData.setGameType(properties.gameMode.get()); // CraftBukkit - moved to world loading

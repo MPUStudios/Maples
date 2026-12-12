@@ -29,5 +29,5 @@ jobs:
       - name: Upload Paperclip jar
         uses: actions/upload-artifact@v4
         with:
-          name: shreddedpaper.jar
-          path: shreddedpaper-server/build/libs/shreddedpaper-paperclip-*.jar
+          name: maples.jar
+          path: maples-server/build/libs/maples-paperclip-*.jar

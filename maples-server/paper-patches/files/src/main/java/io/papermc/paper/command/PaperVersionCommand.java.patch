@@ -1,0 +1,47 @@
+--- a/src/main/java/io/papermc/paper/command/PaperVersionCommand.java
++++ b/src/main/java/io/papermc/paper/command/PaperVersionCommand.java
+@@ -2,12 +_,12 @@
+ 
+ import com.destroystokyo.paper.util.VersionFetcher;
+ import com.mojang.brigadier.Command;
+-import com.mojang.brigadier.arguments.StringArgumentType;
+ import com.mojang.brigadier.context.CommandContext;
+ import com.mojang.brigadier.suggestion.Suggestions;
+ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+ import com.mojang.brigadier.tree.LiteralCommandNode;
+ import io.papermc.paper.InternalAPIBridge;
++import io.papermc.paper.ServerBuildInfo;
+ import io.papermc.paper.command.brigadier.CommandSourceStack;
+ import io.papermc.paper.command.brigadier.Commands;
+ import io.papermc.paper.plugin.configuration.PluginMeta;
+@@ -21,6 +_,7 @@
+ import net.kyori.adventure.text.event.ClickEvent;
+ import net.kyori.adventure.text.format.NamedTextColor;
+ import net.kyori.adventure.text.format.TextDecoration;
++import net.kyori.adventure.text.minimessage.MiniMessage;
+ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+ import net.minecraft.server.MinecraftServer;
+ import org.bukkit.Bukkit;
+@@ -52,12 +_,16 @@
+         final PaperVersionCommand command = new PaperVersionCommand();
+ 
+         return Commands.literal("version")
+-            .requires(source -> source.getSender().hasPermission("bukkit.command.version"))
+-            .then(Commands.argument("plugin", StringArgumentType.word())
+-                .suggests(command::suggestPlugins)
+-                .executes(command::pluginVersion))
+-            .executes(command::serverVersion)
+-            .build();
++                .executes(context -> {
++                    CommandSender sender = context.getSource().getSender();
++                    sender.sendMessage(MiniMessage.miniMessage().deserialize(
++                            "<yellow>This server is running <white>Maples 26.3 [" +
++                                    ServerBuildInfo.buildInfo().buildVersion() +
++                                    "]<yellow>, a modified version of Purpur by <white>Minewinter Dev Team<yellow>."
++                    ));
++                    return 1;
++                })
++                .build();
+     }
+ 
+     private int pluginVersion(final CommandContext<CommandSourceStack> context) {

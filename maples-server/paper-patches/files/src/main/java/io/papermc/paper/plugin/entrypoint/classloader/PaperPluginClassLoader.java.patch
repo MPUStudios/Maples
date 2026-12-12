@@ -1,0 +1,42 @@
+--- a/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/PaperPluginClassLoader.java
++++ b/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/PaperPluginClassLoader.java
+@@ -1,12 +_,12 @@
+ package io.papermc.paper.plugin.entrypoint.classloader;
+ 
+ import io.papermc.paper.plugin.configuration.PluginMeta;
+-import io.papermc.paper.plugin.provider.entrypoint.DependencyContext;
+-import io.papermc.paper.plugin.provider.classloader.ConfiguredPluginClassLoader;
+ import io.papermc.paper.plugin.entrypoint.classloader.group.PaperPluginClassLoaderStorage;
++import io.papermc.paper.plugin.provider.classloader.ConfiguredPluginClassLoader;
+ import io.papermc.paper.plugin.provider.classloader.PaperClassLoaderStorage;
+ import io.papermc.paper.plugin.provider.classloader.PluginClassLoaderGroup;
+ import io.papermc.paper.plugin.provider.configuration.PaperPluginMeta;
++import io.papermc.paper.plugin.provider.entrypoint.DependencyContext;
+ import org.bukkit.Bukkit;
+ import org.bukkit.plugin.PluginDescriptionFile;
+ import org.bukkit.plugin.java.JavaPlugin;
+@@ -18,12 +_,7 @@
+ import java.net.URL;
+ import java.net.URLClassLoader;
+ import java.nio.file.Path;
+-import java.util.ArrayList;
+-import java.util.Collections;
+-import java.util.Enumeration;
+-import java.util.List;
+-import java.util.Map;
+-import java.util.Set;
++import java.util.*;
+ import java.util.concurrent.ConcurrentHashMap;
+ import java.util.jar.JarFile;
+ import java.util.logging.Logger;
+@@ -170,7 +_,9 @@
+             config.getPermissionDefault(),
+             Set.of(), // Aware api
+             config.getAPIVersion(),
+-            List.of() // Libraries
++            List.of(), // Libraries
++            config.isFoliaSupported(),
++            config.isMinewinterPlugin()
+         );
+ 
+         File dataFolder = new File(Bukkit.getPluginsFolder(), pluginDescriptionFile.getName());

@@ -1,0 +1,17 @@
+--- a/src/main/java/io/papermc/paper/plugin/configuration/PluginMeta.java
++++ b/src/main/java/io/papermc/paper/plugin/configuration/PluginMeta.java
+@@ -183,10 +_,14 @@
+      */
+     @Nullable String getAPIVersion();
+ 
++    boolean isMinewinterPlugin();
++
+     @KeyPattern.Namespace
+     @SuppressWarnings("PatternValidation")
+     @Override
+     default String namespace() {
+         return this.getName().toLowerCase(Locale.ROOT);
+     }
++
++    boolean isFoliaSupported(); // ShreddedPaper - Folia supported
+ }

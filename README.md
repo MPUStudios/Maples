@@ -91,8 +91,8 @@ Requirements:
 
 Build instructions:
 1. Patch paper with: `./gradlew applyAllPatches`
-2. Build the shreddedpaper jar with: `./gradlew createMojmapPaperclipJar`
-3. Get the shreddedpaper jar from `shreddedpaper-server/build/libs/shreddedpaper-paperclip-*-mojmap.jar`
+2. Build the maples jar with: `./gradlew createMojmapPaperclipJar`
+3. Get the maples jar from `maples-server/build/libs/maples-paperclip-*-mojmap.jar`
 
 ## Publishing to maven local
 Publish to your local maven repository with: `./gradlew publishToMavenLocal`

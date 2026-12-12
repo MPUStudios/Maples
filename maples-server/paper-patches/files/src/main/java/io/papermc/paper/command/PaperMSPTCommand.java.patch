@@ -1,0 +1,90 @@
+--- a/src/main/java/io/papermc/paper/command/PaperMSPTCommand.java
++++ b/src/main/java/io/papermc/paper/command/PaperMSPTCommand.java
+@@ -13,6 +_,7 @@
+ import java.util.List;
+ import java.util.Locale;
+ import net.kyori.adventure.text.Component;
++import net.kyori.adventure.text.minimessage.MiniMessage;
+ import net.minecraft.server.MinecraftServer;
+ import org.bukkit.command.CommandSender;
+ import org.jspecify.annotations.NullMarked;
+@@ -49,35 +_,37 @@
+         times.addAll(eval(server.tickTimes10s));
+         times.addAll(eval(server.tickTimes1m));
+ 
+-        sender.sendMessage(text().content("Server tick times ").color(GOLD)
+-            .append(text().color(YELLOW)
+-                .append(
+-                    text("("),
+-                    text("avg", GRAY),
+-                    text("/"),
+-                    text("min", GRAY),
+-                    text("/"),
+-                    text("max", GRAY),
+-                    text(")")
+-                )
+-            ).append(
+-                text(" from last 5s"),
+-                text(",", GRAY),
+-                text(" 10s"),
+-                text(",", GRAY),
+-                text(" 1m"),
+-                text(":", YELLOW)
+-            )
+-        );
+-        sender.sendMessage(text().content("◴ ").color(GOLD)
+-            .append(text().color(GRAY)
+-                .append(
+-                    times.get(0), SLASH, times.get(1), SLASH, times.get(2), text(", ", YELLOW),
+-                    times.get(3), SLASH, times.get(4), SLASH, times.get(5), text(", ", YELLOW),
+-                    times.get(6), SLASH, times.get(7), SLASH, times.get(8)
+-                )
+-            )
+-        );
++        sender.sendMessage(" ");
++        sender.sendMessage(deserialize("<#dfff40>[Server Tick Times] <#8995ab>(avg/min/max)"));
++        sender.sendMessage(" ");
++        sender.sendMessage(deserialize("<#8995ab>Over the last:"));
++
++        sender.sendMessage(deserialize(
++                " <gray> - <white>5s: %s<gray>/%s<gray>/%s"
++                        .formatted(
++                                serialize(times.get(0)),
++                                serialize(times.get(1)),
++                                serialize(times.get(2))
++                        )
++        ));
++        sender.sendMessage(deserialize(
++                " <gray> - <white>10s: %s<gray>/%s<gray>/%s"
++                        .formatted(
++                                serialize(times.get(3)),
++                                serialize(times.get(4)),
++                                serialize(times.get(5))
++                        )
++        ));
++        sender.sendMessage(deserialize(
++                " <gray> - <white>1m: %s<gray>/%s<gray>/%s"
++                        .formatted(
++                                serialize(times.get(6)),
++                                serialize(times.get(7)),
++                                serialize(times.get(8))
++                        )
++        ));
++
++        sender.sendMessage(" ");
+         return Command.SINGLE_SUCCESS;
+     }
+ 
+@@ -92,4 +_,12 @@
+     private static Component getColor(double avg) {
+         return text(DF.format(avg), avg >= 50 ? RED : avg >= 40 ? YELLOW : GREEN);
+     }
++
++    private static Component deserialize(String s) {
++        return MiniMessage.miniMessage().deserialize(s);
++    }
++
++    private static String serialize(Component c) {
++        return MiniMessage.miniMessage().serialize(c);
++    }
+ }

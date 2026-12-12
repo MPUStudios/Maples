@@ -1,0 +1,217 @@
+--- a/src/main/java/io/papermc/paper/command/PaperPluginsCommand.java
++++ b/src/main/java/io/papermc/paper/command/PaperPluginsCommand.java
+@@ -6,6 +_,7 @@
+ import com.mojang.brigadier.tree.LiteralCommandNode;
+ import io.leangen.geantyref.GenericTypeReflector;
+ import io.leangen.geantyref.TypeToken;
++import io.multipaper.shreddedpaper.config.ShreddedPaperConfiguration;
+ import io.papermc.paper.command.brigadier.CommandSourceStack;
+ import io.papermc.paper.command.brigadier.Commands;
+ import io.papermc.paper.plugin.configuration.PluginMeta;
+@@ -24,13 +_,17 @@
+ import net.kyori.adventure.text.JoinConfiguration;
+ import net.kyori.adventure.text.TextComponent;
+ import net.kyori.adventure.text.event.ClickEvent;
++import net.kyori.adventure.text.event.HoverEvent;
++import net.kyori.adventure.text.event.HoverEventSource;
+ import net.kyori.adventure.text.format.NamedTextColor;
+ import net.kyori.adventure.text.format.TextColor;
++import net.kyori.adventure.text.minimessage.MiniMessage;
+ import org.bukkit.Bukkit;
+ import org.bukkit.command.CommandSender;
+ import org.bukkit.craftbukkit.util.CraftMagicNumbers;
+ import org.bukkit.plugin.Plugin;
+ import org.bukkit.plugin.java.JavaPlugin;
++import org.checkerframework.checker.units.qual.min;
+ import org.jspecify.annotations.NullMarked;
+ 
+ @NullMarked
+@@ -39,37 +_,19 @@
+ 
+     private static final TextColor INFO_COLOR = TextColor.color(52, 159, 218);
+ 
+-    private static final Component SERVER_PLUGIN_INFO = Component.text("ℹ What is a server plugin?", INFO_COLOR)
+-        .append(asPlainComponents("""
+-                                      Server plugins can add new behavior to your server!
+-                                      You can find new plugins on Paper's plugin repository, Hangar.
+-                                      
+-                                      https://hangar.papermc.io/
+-                                      """));
+-
+-    private static final Component LEGACY_PLUGIN_INFO = Component.text("ℹ What is a legacy plugin?", INFO_COLOR)
+-        .append(asPlainComponents("""
+-                                      A legacy plugin is a plugin that was made on
+-                                      very old unsupported versions of the game.
+-                                      
+-                                      It is encouraged that you replace this plugin,
+-                                      as they might not work in the future and may cause
+-                                      performance issues.
+-                                      """));
+-
+-    private static final Component LEGACY_PLUGIN_STAR = Component.text('*', TextColor.color(255, 212, 42)).hoverEvent(LEGACY_PLUGIN_INFO);
++    private static final Component LEGACY_PLUGIN_STAR = Component.text('*', TextColor.color(255, 212, 42));
+     private static final Component INFO_ICON_START = Component.text("ℹ ", INFO_COLOR);
++    private static final Component NON_FOLIA_PLUGIN_STAR = Component.text('⁺', TextColor.color(255, 212, 42)); // ShreddedPaper
+     private static final Component PLUGIN_TICK = Component.text("- ", NamedTextColor.DARK_GRAY);
+     private static final Component PLUGIN_TICK_EMPTY = Component.text(" ");
+ 
+-    private static final Component INFO_ICON_SERVER_PLUGIN = INFO_ICON_START.hoverEvent(SERVER_PLUGIN_INFO).clickEvent(ClickEvent.openUrl("https://docs.papermc.io/paper/adding-plugins"));
++    private static final Component INFO_ICON_SERVER_PLUGIN = INFO_ICON_START;
+ 
+     private static final Type JAVA_PLUGIN_PROVIDER_TYPE = new TypeToken<PluginProvider<JavaPlugin>>() {}.getType();
+ 
+     public static LiteralCommandNode<CommandSourceStack> create() {
+         final PaperPluginsCommand command = new PaperPluginsCommand();
+         return Commands.literal("plugins")
+-            .requires(source -> source.getSender().hasPermission("bukkit.command.plugins"))
+             .executes(command::execute)
+             .build();
+     }
+@@ -90,13 +_,8 @@
+           Plugin 11, Plugin 12 ... Plugin 20,
+          */
+         for (final List<Component> componentSublist : Lists.partition(components, 10)) {
+-            Component component = Component.space();
+-            if (isFirst) {
+-                component = component.append(PLUGIN_TICK);
+-                isFirst = false;
+-            } else {
+-                component = PLUGIN_TICK_EMPTY;
+-            }
++            Component component;
++            component = PLUGIN_TICK_EMPTY;
+ 
+             formattedSubLists.add(component.append(Component.join(JoinConfiguration.commas(true), componentSublist)));
+         }
+@@ -110,43 +_,21 @@
+             builder.append(LEGACY_PLUGIN_STAR);
+         }
+ 
++        // ShreddedPaper start
++        if (provider instanceof SpigotPluginProvider spigotPluginProvider && ShreddedPaperConfiguration.get().multithreading.threadCount != 1 && !spigotPluginProvider.getMeta().isFoliaSupported()) {
++            builder.append(NON_FOLIA_PLUGIN_STAR);
++        }
++        // ShreddedPaper end
++
+         final String name = provider.getMeta().getName();
+         // Purpur start - Improve output of plugins command
+-        Component pluginName = Component.text(name, fromStatus(provider))
+-            .clickEvent(ClickEvent.suggestCommand("/version " + name));
++        TextComponent pluginName = Component.text(name, fromStatus(provider));
+ 
+-        if (sender instanceof org.bukkit.entity.Player && sender.hasPermission("bukkit.command.version")) {
+-            // Event components
+-            String description = provider.getMeta().getDescription();
++        if (provider.getMeta().isMinewinterPlugin()) {
+             TextComponent.Builder hover = Component.text();
+-            hover.append(Component.text("Version: ", NamedTextColor.WHITE)).append(Component.text(provider.getMeta().getVersion(), NamedTextColor.GREEN));
+-
+-            if (description != null) {
+-                hover.append(Component.newline())
+-                        .append(Component.text("Description: ", NamedTextColor.WHITE))
+-                        .append(Component.text(description, NamedTextColor.GREEN));
+-            }
+-
+-            if (provider.getMeta().getWebsite() != null) {
+-                hover.append(Component.newline())
+-                        .append(Component.text("Website: ", NamedTextColor.WHITE))
+-                        .append(Component.text(provider.getMeta().getWebsite(), NamedTextColor.GREEN));
+-            }
+-
+-            if (!provider.getMeta().getAuthors().isEmpty()) {
+-                hover.append(Component.newline());
+-                if (provider.getMeta().getAuthors().size() == 1) {
+-                    hover.append(Component.text("Author: "));
+-                } else {
+-                    hover.append(Component.text("Authors: "));
+-                }
+-
+-                hover.append(getAuthors(provider.getMeta()));
+-            }
+-
+-            pluginName = pluginName.hoverEvent(hover.build());
++            hover.append(MiniMessage.miniMessage().deserialize("<#a4f542>This is a plugin developed by <white>Minwinter Dev Team"));
++            pluginName = pluginName.hoverEvent(HoverEvent.showText(hover));
+         }
+-        // Purpur end - Improve output of plugins command
+ 
+         builder.append(pluginName);
+ 
+@@ -203,11 +_,11 @@
+                     return NamedTextColor.RED;
+                 }
+ 
+-                return plugin.isEnabled() ? NamedTextColor.GREEN : NamedTextColor.RED;
++                return plugin.isEnabled() ? NamedTextColor.WHITE : NamedTextColor.RED;
+             }
+ 
+             return switch (status) {
+-                case INITIALIZED -> NamedTextColor.GREEN;
++                case INITIALIZED -> NamedTextColor.WHITE;
+                 case ERRORED -> NamedTextColor.RED;
+             };
+         } else if (provider instanceof final PaperPluginParent.PaperServerPluginProvider serverPluginProvider && serverPluginProvider.shouldSkipCreation()) {
+@@ -223,44 +_,44 @@
+ 
+     private int execute(CommandContext<CommandSourceStack> context) {
+         final CommandSender sender = context.getSource().getSender();
+-        final TreeMap<String, PluginProvider<JavaPlugin>> paperPlugins = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+-        final TreeMap<String, PluginProvider<JavaPlugin>> spigotPlugins = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
++        final TreeMap<String, PluginProvider<JavaPlugin>> minewinterPlugins = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
++        final TreeMap<String, PluginProvider<JavaPlugin>> thirdPartyPlugins = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+ 
+         for (final PluginProvider<JavaPlugin> provider : LaunchEntryPointHandler.INSTANCE.get(Entrypoint.PLUGIN).getRegisteredProviders()) {
+             final PluginMeta configuration = provider.getMeta();
+-
+-            if (provider instanceof SpigotPluginProvider) {
+-                spigotPlugins.put(configuration.getDisplayName(), provider);
+-            } else if (provider instanceof PaperPluginParent.PaperServerPluginProvider) {
+-                paperPlugins.put(configuration.getDisplayName(), provider);
++            if (configuration.isMinewinterPlugin()) {
++                minewinterPlugins.put(configuration.getDisplayName(), provider);
++            } else {
++                thirdPartyPlugins.put(configuration.getDisplayName(), provider);
+             }
+         }
+ 
+-        final int sizePaperPlugins = paperPlugins.size();
+-        final int sizeSpigotPlugins = spigotPlugins.size();
+-        final int sizePlugins = sizePaperPlugins + sizeSpigotPlugins;
++        final int sizeMinewinterPlugins = minewinterPlugins.size();
++        final int sizeThirdPartyPlugins = thirdPartyPlugins.size();
++        final int sizePlugins = minewinterPlugins.size() + thirdPartyPlugins.size();
+         final boolean hasAllPluginTypes = true; // Purpur - Improve output of plugins command
+ 
+-        final Component infoMessage = Component.text().append(INFO_ICON_SERVER_PLUGIN).append(Component.text("Server Plugins (%s):".formatted(sizePlugins), NamedTextColor.WHITE)).build();
++        sender.sendMessage(" ");
++        final Component infoMessage = Component.text().append(MiniMessage.miniMessage().deserialize("<#dfff40>[Server Plugins]")).build();
+ 
+         sender.sendMessage(infoMessage);
+ 
+-        //if (!paperPlugins.isEmpty()) { // Purpur - Improve output of plugins command
+-            sender.sendMessage(header("Paper Plugins", 0x0288D1, sizePaperPlugins, hasAllPluginTypes));
+-        //} // Purpur - Improve output of plugins command
++        sender.sendMessage(" ");
++        sender.sendMessage(header("Minewinter Plugins", 0x8995AB, sizeMinewinterPlugins, hasAllPluginTypes));
+ 
+-        for (final Component component : formatProviders(paperPlugins, sender)) { // Purpur - Improve output of plugins command
++        for (final Component component : formatProviders(minewinterPlugins, sender)) { // Purpur - Improve output of plugins command
+             sender.sendMessage(component);
+         }
++        sender.sendMessage(" ");
+ 
+-        //if (!spigotPlugins.isEmpty()) { // Purpur - Improve output of plugins command
+-            sender.sendMessage(header("Bukkit Plugins", 0xED8106, sizeSpigotPlugins, hasAllPluginTypes));
+-        //} // Purpur - Improve output of plugins command
++        sender.sendMessage(header("Third-party Plugins", 0x8995AB, sizeThirdPartyPlugins, hasAllPluginTypes));
+ 
+-        for (final Component component : formatProviders(spigotPlugins, sender)) { // Purpur - Improve output of plugins command
++        for (final Component component : formatProviders(thirdPartyPlugins, sender)) { // Purpur - Improve output of plugins command
+             sender.sendMessage(component);
+         }
+ 
++        sender.sendMessage(" ");
++
+         return Command.SINGLE_SUCCESS;
+     }
+ }

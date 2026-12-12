@@ -1,0 +1,63 @@
+--- a/src/main/java/io/papermc/paper/plugin/provider/configuration/PaperPluginMeta.java
++++ b/src/main/java/io/papermc/paper/plugin/provider/configuration/PaperPluginMeta.java
+@@ -11,8 +_,6 @@
+ import io.papermc.paper.plugin.provider.configuration.type.DependencyConfiguration;
+ import io.papermc.paper.plugin.provider.configuration.type.PermissionConfiguration;
+ import io.papermc.paper.plugin.provider.configuration.type.PluginDependencyLifeCycle;
+-import java.lang.reflect.Type;
+-import java.util.function.Predicate;
+ import org.bukkit.craftbukkit.util.ApiVersion;
+ import org.bukkit.permissions.Permission;
+ import org.bukkit.permissions.PermissionDefault;
+@@ -32,9 +_,11 @@
+ import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
+ 
+ import java.io.BufferedReader;
++import java.lang.reflect.Type;
+ import java.util.EnumMap;
+ import java.util.List;
+ import java.util.Map;
++import java.util.function.Predicate;
+ 
+ @SuppressWarnings({"CanBeFinal", "FieldCanBeLocal", "FieldMayBeFinal", "NotNullFieldNotInitialized", "InnerClassMayBeStatic"})
+ @ConfigSerializable
+@@ -54,6 +_,7 @@
+     private boolean hasOpenClassloader = false;
+     @Required
+     private String version;
++    private boolean minewinter;
+     private String description;
+     private List<String> authors = List.of();
+     private List<String> contributors = List.of();
+@@ -64,6 +_,7 @@
+     private PermissionConfiguration permissionConfiguration = new PermissionConfiguration(PermissionDefault.OP, List.of());
+     @Required
+     private ApiVersion apiVersion;
++    private boolean foliaSupported = false; // ShreddedPaper - Folia supported
+ 
+     private Map<PluginDependencyLifeCycle, Map<String, DependencyConfiguration>> dependencies = new EnumMap<>(PluginDependencyLifeCycle.class);
+ 
+@@ -156,6 +_,16 @@
+         this.version = version;
+     }
+ 
++    @Override
++    public boolean isMinewinterPlugin() {
++        return this.minewinter;
++    }
++
++    @TestOnly
++    public void setMinewinterPlugin(boolean minewinter) {
++        this.minewinter = minewinter;
++    }
++
+     @Override
+     public @Nullable String getLoggerPrefix() {
+         return this.prefix;
+@@ -267,5 +_,5 @@
+     public boolean hasOpenClassloader() {
+         return this.hasOpenClassloader;
+     }
+-
++    @Override public boolean isFoliaSupported() { return foliaSupported; } // ShreddedPaper - Folia supported
+ }

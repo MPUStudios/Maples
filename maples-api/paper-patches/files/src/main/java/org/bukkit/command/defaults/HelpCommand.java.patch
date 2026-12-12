@@ -1,0 +1,10 @@
+--- a/src/main/java/org/bukkit/command/defaults/HelpCommand.java
++++ b/src/main/java/org/bukkit/command/defaults/HelpCommand.java
+@@ -30,7 +_,6 @@
+         super("help");
+         this.description = "Shows the help menu";
+         this.usageMessage = "/help <pageNumber>\n/help <topic>\n/help <topic> <pageNumber>";
+-        this.setAliases(Arrays.asList(new String[]{"?"}));
+         this.setPermission("bukkit.command.help");
+     }
+ 

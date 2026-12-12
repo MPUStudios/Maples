@@ -1,0 +1,47 @@
+--- a/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java
++++ b/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java
+@@ -20,6 +_,7 @@
+     String minecraftVersionName,
+     OptionalInt buildNumber,
+     Instant buildTime,
++    String buildVersion,
+     Optional<String> gitBranch,
+     Optional<String> gitCommit
+ ) implements ServerBuildInfo {
+@@ -27,11 +_,14 @@
+     private static final String ATTRIBUTE_BRAND_NAME = "Brand-Name";
+     private static final String ATTRIBUTE_BUILD_TIME = "Build-Time";
+     private static final String ATTRIBUTE_BUILD_NUMBER = "Build-Number";
++    private static final String ATTRIBUTE_BUILD_VERSION = "Build-Version";
+     private static final String ATTRIBUTE_GIT_BRANCH = "Git-Branch";
+     private static final String ATTRIBUTE_GIT_COMMIT = "Git-Commit";
+ 
+     private static final String BRAND_PAPER_NAME = "Paper";
+     private static final String BRAND_PURPUR_NAME = "Purpur"; // Purpur - Rebrand
++    private static final String BRAND_SHREDDEDPAPER_NAME = "ShreddedPaper";
++    private static final String BRAND_MAPLES_NAME = "Maples"; // ShreddedPaper
+ 
+     private static final String BUILD_DEV = "DEV";
+ 
+@@ -43,9 +_,9 @@
+         this(
+             getManifestAttribute(manifest, ATTRIBUTE_BRAND_ID)
+                 .map(Key::key)
+-                .orElse(BRAND_PURPUR_ID), // Purpur - Rebrand
++                .orElse(BRAND_MAPLES_ID), // Purpur - Rebrand // ShreddedPaper
+             getManifestAttribute(manifest, ATTRIBUTE_BRAND_NAME)
+-                .orElse(BRAND_PURPUR_NAME), // Purpur - Rebrand
++                .orElse(BRAND_MAPLES_NAME), // Purpur - Rebrand // ShreddedPaper
+             SharedConstants.getCurrentVersion().id(),
+             SharedConstants.getCurrentVersion().name(),
+             getManifestAttribute(manifest, ATTRIBUTE_BUILD_NUMBER)
+@@ -55,6 +_,9 @@
+             getManifestAttribute(manifest, ATTRIBUTE_BUILD_TIME)
+                 .map(Instant::parse)
+                 .orElse(Main.BOOT_TIME),
++            getManifestAttribute(manifest, ATTRIBUTE_BUILD_VERSION)
++                 .map(String::valueOf)
++                 .orElse("Unknown"),
+             getManifestAttribute(manifest, ATTRIBUTE_GIT_BRANCH),
+             getManifestAttribute(manifest, ATTRIBUTE_GIT_COMMIT)
+         );

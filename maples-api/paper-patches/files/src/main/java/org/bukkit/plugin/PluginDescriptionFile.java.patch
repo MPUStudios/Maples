@@ -1,0 +1,97 @@
+--- a/src/main/java/org/bukkit/plugin/PluginDescriptionFile.java
++++ b/src/main/java/org/bukkit/plugin/PluginDescriptionFile.java
+@@ -247,6 +_,7 @@
+     private List<String> softDepend = ImmutableList.of();
+     private List<String> loadBefore = ImmutableList.of();
+     private String version = null;
++    private boolean minewinter = false;
+     private Map<String, Map<String, Object>> commands = ImmutableMap.of();
+     private String description = null;
+     private List<String> authors = null;
+@@ -260,6 +_,7 @@
+     private Set<PluginAwareness> awareness = ImmutableSet.of();
+     private String apiVersion = null;
+     private List<String> libraries = ImmutableList.of();
++    private Boolean foliaSupported = null; // ShreddedPaper
+     // Paper start - plugin loader api
+     private String paperPluginLoader;
+     @org.jetbrains.annotations.ApiStatus.Internal @org.jetbrains.annotations.Nullable
+@@ -272,7 +_,7 @@
+      * @hidden
+      */
+     @org.jetbrains.annotations.ApiStatus.Internal
+-    public PluginDescriptionFile(String rawName, String name, List<String> provides, String main, String classLoaderOf, List<String> depend, List<String> softDepend, List<String> loadBefore, String version, Map<String, Map<String, Object>> commands, String description, List<String> authors, List<String> contributors, String website, String prefix, PluginLoadOrder order, List<Permission> permissions, PermissionDefault defaultPerm, Set<PluginAwareness> awareness, String apiVersion, List<String> libraries) {
++    public PluginDescriptionFile(String rawName, String name, List<String> provides, String main, String classLoaderOf, List<String> depend, List<String> softDepend, List<String> loadBefore, String version, Map<String, Map<String, Object>> commands, String description, List<String> authors, List<String> contributors, String website, String prefix, PluginLoadOrder order, List<Permission> permissions, PermissionDefault defaultPerm, Set<PluginAwareness> awareness, String apiVersion, List<String> libraries, boolean foliaSupported, boolean minewinter) { // ShreddedPaper - Folia supported
+         this.rawName = rawName;
+         this.name = name;
+         this.provides = provides;
+@@ -294,6 +_,8 @@
+         this.awareness = awareness;
+         this.apiVersion = apiVersion;
+         this.libraries = libraries;
++        this.foliaSupported = foliaSupported;
++        this.minewinter = minewinter;
+     }
+ 
+     @Override
+@@ -709,6 +_,10 @@
+         return prefix;
+     }
+ 
++    public boolean isMinewinterPlugin() {
++        return minewinter;
++    }
++
+     /**
+      * Gives the map of command-name to command-properties. Each entry in this
+      * map corresponds to a single command and the respective values are the
+@@ -1057,6 +_,11 @@
+         return libraries;
+     }
+ 
++    // ShreddedPaper start
++    public boolean isFoliaSupported() {
++        return Boolean.TRUE.equals(foliaSupported);
++    }
++
+     /**
+      * @return unused
+      * @deprecated unused
+@@ -1100,6 +_,11 @@
+             throw new InvalidDescriptionException(ex, "version is of wrong type");
+         }
+ 
++
++        if (map.get("minewinter-plugin") != null) {
++            minewinter = Boolean.parseBoolean(map.get("minewinter-plugin").toString());
++        }
++
+         try {
+             main = map.get("main").toString();
+             if (main.startsWith("org.bukkit.")) {
+@@ -1258,6 +_,12 @@
+         }
+         // Paper end - plugin loader api
+ 
++        // ShreddedPaper start
++        if (map.get("folia-supported") != null) {
++            foliaSupported = Boolean.parseBoolean(map.get("folia-supported").toString());
++        }
++        // ShreddedPaper end
++
+         try {
+             lazyPermissions = (Map<?, ?>) map.get("permissions");
+         } catch (ClassCastException ex) {
+@@ -1336,6 +_,12 @@
+             map.put("libraries", libraries);
+         }
+ 
++        // ShreddedPaper start
++        if (foliaSupported != null) {
++            map.put("folia-supported", foliaSupported.toString());
++        }
++        // ShreddedPaper end
++
+         if (classLoaderOf != null) {
+             map.put("class-loader-of", classLoaderOf);
+         }

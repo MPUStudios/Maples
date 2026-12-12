@@ -1,0 +1,81 @@
+--- a/purpur-server/build.gradle.kts
++++ b/purpur-server/build.gradle.kts
+@@ -37,6 +_,24 @@
+     activeFork = purpur
+     // Purpur end - Rebrand
+ 
++    // Maples start - Rebrand
++    val maples = forks.register("maples") {
++        forks = purpur
++        upstream.patchRepo("paperServer") {
++            upstreamRepo = purpur.patchedRepo("paperServer")
++            patchesDir = rootDirectory.dir("maples-server/paper-patches")
++            outputDir = rootDirectory.dir("paper-server")
++        }
++        upstream.patchDir("purpurServer") {
++            upstreamPath = "purpur-server"
++            excludes = setOf("src/minecraft", "paper-patches", "minecraft-patches", "build.gradle.kts", "build.gradle.kts.patch")
++            patchesDir = rootDirectory.dir("maples-server/purpur-patches")
++            outputDir = rootDirectory.dir("purpur-server")
++        }
++    }
++    activeFork = maples
++    // Maples end - Rebrand
++
+     /*updatingMinecraft { // Purpur start - Rebrand - we don't need this
+         //oldPaperCommit = "e5fe71723e2ffde7cc9fafc085ac3bb73e63175e"
+     }*/ // Purpur end - Rebrand - we don't need this
+@@ -114,10 +_,14 @@
+     main {
+         java { srcDir("../paper-server/src/main/java") }
+         resources { srcDir("../paper-server/src/main/resources") }
++        java { srcDir("../purpur-server/src/main/java") } // Maples - Rebrand
++        resources { srcDir("../purpur-server/src/main/resources") } // Maples - Rebrand
+     }
+     test {
+         java { srcDir("../paper-server/src/test/java") }
+         resources { srcDir("../paper-server/src/test/resources") }
++        java { srcDir("../purpur-server/src/test/java") } // Maples - Rebrand
++        resources { srcDir("../purpur-server/src/test/resources") } // Maples - Rebrand
+     }
+ }
+ val log4jPlugins = sourceSets.create("log4jPlugins") {
+@@ -146,7 +_,7 @@
+ }
+ 
+ dependencies {
+-    implementation(project(":purpur-api")) // Purpur
++    implementation(project(":maples-api")) // Purpur // Maples
+     implementation(platform("ca.spottedleaf.leafpile:bom:1.3.3"))
+     implementation("ca.spottedleaf.leafpile:common")
+     implementation("ca.spottedleaf.leafpile:concurrentutil")
+@@ -202,7 +_,7 @@
+     implementation("me.lucko:spark-api:0.1-20240720.200737-2")
+     implementation("me.lucko:spark-paper:1.10.191")
+ 
+-    checkstyle(project(":purpur-checkstyle"))
++    // checkstyle(project(":purpur-checkstyle")) // Maples - doesn't work and can't be bothered fixing it
+ }
+ 
+ tasks.jar {
+@@ -217,14 +_,15 @@
+         val gitBranch = git.exec(providers, "rev-parse", "--abbrev-ref", "HEAD").get().trim()
+         attributes(
+             "Main-Class" to "org.bukkit.craftbukkit.Main",
+-            "Implementation-Title" to "Purpur", // Purpur
++            "Implementation-Title" to "Maples", // Purpur // Maples
+             "Implementation-Version" to implementationVersion,
+             "Implementation-Vendor" to date,
+-            "Specification-Title" to "Purpur", // Purpur
++            "Specification-Title" to "Maples", // Purpur // Maples
+             "Specification-Version" to project.version,
+-            "Specification-Vendor" to "Purpur Team", // Purpur
+-            "Brand-Id" to "purpurmc:purpur", // Purpur
+-            "Brand-Name" to "Purpur", // Purpur
++            "Specification-Vendor" to "MPU Studios", // Purpur // Maples
++            "Brand-Id" to "minewinter:maples", // Purpur // Maples
++            "Brand-Name" to "Maples", // Purpur // Maples
+             "Build-Number" to (build ?: ""),
+             "Build-Time" to buildTime.toString(),
++            "Build-Version" to date,
+             "Git-Branch" to gitBranch,

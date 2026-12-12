@@ -1,0 +1,20 @@
+--- a/src/test/java/io/papermc/paper/plugin/TestPluginMeta.java
++++ b/src/test/java/io/papermc/paper/plugin/TestPluginMeta.java
+@@ -40,6 +_,11 @@
+         return "1.0";
+     }
+ 
++    @Override
++    public boolean isMinewinterPlugin() {
++        return true;
++    }
++
+     @Override
+     public @Nullable String getLoggerPrefix() {
+         return this.identifier;
+@@ -111,4 +_,5 @@
+     public @NotNull String getAPIVersion() {
+         return "null";
+     }
++    @Override public boolean isFoliaSupported() { return false; } // ShreddedPaper - Folia supported
+ }

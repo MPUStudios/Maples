@@ -1,0 +1,21 @@
+--- a/src/main/java/io/papermc/paper/ServerBuildInfo.java
++++ b/src/main/java/io/papermc/paper/ServerBuildInfo.java
+@@ -24,6 +_,8 @@
+      */
+     Key BRAND_PURPUR_ID = Key.key("purpurmc", "purpur");
+     // Purpur end
++    Key BRAND_SHREDDEDPAPER_ID = Key.key("multipaper", "shreddedpaper");
++    Key BRAND_MAPLES_ID = Key.key("minewinter", "maples"); // ShreddedPaper
+     /**
+      * Gets the {@code ServerBuildInfo}.
+      *
+@@ -89,6 +_,9 @@
+      */
+     Instant buildTime();
+ 
++    // Maples
++    String buildVersion();
++
+     /**
+      * Gets the git commit branch.
+      *

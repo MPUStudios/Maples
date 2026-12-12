@@ -1,0 +1,48 @@
+--- a/src/main/java/org/bukkit/command/SimpleCommandMap.java
++++ b/src/main/java/org/bukkit/command/SimpleCommandMap.java
+@@ -38,14 +_,14 @@
+     }
+ 
+     private void setDefaultCommands() {
+-        final ReloadCommand reload = new ReloadCommand("reload");
+-        this.knownCommands.put("bukkit:reload", reload);
+-        this.knownCommands.put("bukkit:rl", reload);
+-        register("bukkit", new co.aikar.timings.TimingsCommand("timings"));
++//        final ReloadCommand reload = new ReloadCommand("reload");
++//        this.knownCommands.put("bukkit:reload", reload);
++//        this.knownCommands.put("bukkit:rl", reload);
++//        register("bukkit", new co.aikar.timings.TimingsCommand("timings"));
+     }
+ 
+     public void setFallbackCommands() {
+-        register("bukkit", new HelpCommand());
++//        register("bukkit", new HelpCommand());
+     }
+ 
+     /**
+@@ -73,7 +_,7 @@
+      */
+     @Override
+     public boolean register(@NotNull String label, @NotNull String fallbackPrefix, @NotNull Command command) {
+-        command.timings = co.aikar.timings.TimingsManager.getCommandTiming(fallbackPrefix, command); // Paper
++//        command.timings = co.aikar.timings.TimingsManager.getCommandTiming(fallbackPrefix, command); // Paper
+         label = label.toLowerCase(Locale.ROOT).trim();
+         fallbackPrefix = fallbackPrefix.toLowerCase(Locale.ROOT).trim();
+         boolean registered = register(label, command, false, fallbackPrefix);
+@@ -168,11 +_,11 @@
+         parsedArgs = event.getArgs();
+         // Purpur end - ExecuteCommandEvent
+ 
+-        // Paper start - Plugins do weird things to workaround normal registration
+-        if (target.timings == null) {
+-            target.timings = co.aikar.timings.TimingsManager.getCommandTiming(null, target);
+-        }
+-        // Paper end
++//        // Paper start - Plugins do weird things to workaround normal registration
++//        if (target.timings == null) {
++//            target.timings = co.aikar.timings.TimingsManager.getCommandTiming(null, target);
++//        }
++//        // Paper end
+ 
+         try {
+             //try (co.aikar.timings.Timing ignored = target.timings.startTiming()) { // Paper - use try with resources // Purpur - Remove Timings
