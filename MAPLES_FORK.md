@@ -87,7 +87,7 @@
 ## 四、行为变化汇总
 
 - `/maples`：新命令，转发到 `/version`。
-- `/version`：固定输出 `Maples 26.3 [Build-Version]`，不再查询插件。
+- `/version`：输出 `Maples <版本> [Build-Version]`，版本号取自 `ServerBuildInfo.minecraftVersionName()`，不再查询插件。
 - `/tps`：转发 `/mspt`；`/mspt` 改为新的分段时间展示。
 - `/plugins`：只分两组（Minewinter / Third-party），不再显示 Paper/Spigot 分组；Minewinter 插件带专属悬浮提示；命令不再需要权限。
 - 命令精简：`/reload`、`/rl`、timings、fallback `/help` 不再注册；`/help` 的 `?` 别名移除。
@@ -96,7 +96,7 @@
 
 ## 五、已知问题与注意事项
 
-1. **版本号是硬编码的**：`VersionCommand.java` 和 `PaperVersionCommand.java` 里直接写了 `Maples 26.3`，升级 26.4 时必须改。更稳妥的做法是改成从 `ServerBuildInfo` 读取版本，但当前保持原样。
+1. **版本号是动态读取的**：`VersionCommand.java` 和 `PaperVersionCommand.java` 使用 `ServerBuildInfo.minecraftVersionName()`，值来自 `version.json`；升级 26.4 时不需要改命令文本。
 2. **`gradle.properties` 的 group 仍是 `io.multipaper.shreddedpaper`**，`version=26.3`。如果 Maven 坐标要改成 `net.minewinter.maples`，需要同步改这里和发布配置。
 3. **`mache` 版本（当前 `26.3+build.2`）在生成的 `maples-server/build.gradle.kts` 里，来自 Purpur 基线**，通常随上游更新；如果 26.4 的 `applyAllPatches` 提示 mache 不匹配，再检查这里。
 4. **生成目录里还有约 300 个文件的 import/空行格式差异**（IDE 优化 import 造成），没有业务含义，未纳入 patch，重跑 `applyAllPatches` 会消失，属预期。
@@ -126,7 +126,7 @@
 4. 更新版本相关项：
    - `gradle.properties`：`mcVersion`、`apiVersion`、`version`、`purpurRef`
    - `maples-server/build.gradle.kts`（生成文件）里的 `mache("io.papermc:mache:...")` 版本（如与上游不一致再改）
-   - `VersionCommand.java`、`PaperVersionCommand.java` 中的 `26.3`
+   - `version.json` / `gradle.properties` 的版本号（`/version` 会自动跟随，无需改命令文本）
 5. `./gradlew applyAllPatches`，逐个解决 patch 冲突；必要时 `./gradlew rebuildPatches` 重新生成。
 6. 重点回归：
    - `/maples`、`/version`、`/plugins`、`/mspt`、`/tps`

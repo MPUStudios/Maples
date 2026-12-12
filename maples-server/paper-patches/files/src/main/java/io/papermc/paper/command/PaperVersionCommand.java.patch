@@ -22,7 +22,7 @@
  import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
  import net.minecraft.server.MinecraftServer;
  import org.bukkit.Bukkit;
-@@ -52,12 +_,16 @@
+@@ -52,12 +_,17 @@
          final PaperVersionCommand command = new PaperVersionCommand();
  
          return Commands.literal("version")
@@ -34,9 +34,10 @@
 -            .build();
 +                .executes(context -> {
 +                    CommandSender sender = context.getSource().getSender();
++                    final ServerBuildInfo buildInfo = ServerBuildInfo.buildInfo();
 +                    sender.sendMessage(MiniMessage.miniMessage().deserialize(
-+                            "<yellow>This server is running <white>Maples 26.3 [" +
-+                                    ServerBuildInfo.buildInfo().buildVersion() +
++                            "<yellow>This server is running <white>Maples " + buildInfo.minecraftVersionName() + " [" +
++                                    buildInfo.buildVersion() +
 +                                    "]<yellow>, a modified version of Purpur by <white>Minewinter Dev Team<yellow>."
 +                    ));
 +                    return 1;
