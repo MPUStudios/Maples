@@ -130,7 +130,7 @@
 -            }
 -
 -            pluginName = pluginName.hoverEvent(hover.build());
-+            hover.append(MiniMessage.miniMessage().deserialize("<#a4f542>This is a plugin developed by <white>Minwinter Dev Team"));
++            hover.append(MiniMessage.miniMessage().deserialize("<#a4f542>This is a plugin developed by <white>Minewinter Dev Team"));
 +            pluginName = pluginName.hoverEvent(HoverEvent.showText(hover));
          }
 -        // Purpur end - Improve output of plugins command
