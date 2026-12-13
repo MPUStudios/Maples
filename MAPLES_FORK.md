@@ -67,7 +67,7 @@
 | `io/papermc/paper/command/PaperVersionCommand.java` | `/version`（Brigadier 版）改为固定输出 Maples 版本信息 |
 | `io/papermc/paper/command/PaperMSPTCommand.java` | `/mspt` 输出改为 MiniMessage 风格分段时间列表 |
 | `org/spigotmc/TicksPerSecondCommand.java` | `/tps` 改为转发执行 `/mspt`，原 TPS 输出注释掉 |
-| `io/papermc/paper/plugin/provider/configuration/PaperPluginMeta.java` | 新增 `minewinter` 配置字段、`isMinewinterPlugin()`、测试用 setter |
+| `io/papermc/paper/plugin/provider/configuration/PaperPluginMeta.java` | 新增 `minewinterPlugin` 配置字段（paper-plugin.yml 键为 `minewinter-plugin`，Configurate 按 kebab-case 映射）、`isMinewinterPlugin()`、测试用 setter |
 | `io/papermc/paper/plugin/entrypoint/classloader/PaperPluginClassLoader.java` | 构造 `PluginDescriptionFile` 时传入 `config.isMinewinterPlugin()` |
 | `io/papermc/paper/plugin/TestPluginMeta.java`（test） | 实现 `isMinewinterPlugin()` |
 | `io/papermc/paper/plugin/PluginNamingTest.java`（test） | 测试中调用 `setMinewinterPlugin(true)` |
@@ -91,7 +91,7 @@
 - `/tps`：转发 `/mspt`；`/mspt` 改为新的分段时间展示。
 - `/plugins`：只分两组（Minewinter / Third-party），不再显示 Paper/Spigot 分组；Minewinter 插件带专属悬浮提示；命令不再需要权限。
 - 命令精简：`/reload`、`/rl`、timings、fallback `/help` 不再注册；`/help` 的 `?` 别名移除。
-- 插件标记：plugin.yml 支持 `minewinter-plugin: true`，通过 `PluginMeta.isMinewinterPlugin()` 暴露；`/plugins` 据此分组。
+- 插件标记：`plugin.yml` 与 `paper-plugin.yml` 都支持 `minewinter-plugin: true`，通过 `PluginMeta.isMinewinterPlugin()` 暴露；`/plugins` 据此分组。注意 `PaperPluginMeta` 的字段必须命名为 `minewinterPlugin`，Configurate 才会把它映射成 kebab-case 的 `minewinter-plugin` 键。
 - 品牌：控制台 appName、bStats appName、manifest 品牌均为 Maples，Brand-Id 为 `minewinter:maples`。
 
 ## 五、已知问题与注意事项

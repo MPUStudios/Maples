@@ -25,7 +25,7 @@
      private boolean hasOpenClassloader = false;
      @Required
      private String version;
-+    private boolean minewinter;
++    private boolean minewinterPlugin; // YAML 键为 minewinter-plugin（Configurate 自动 kebab-case）
      private String description;
      private List<String> authors = List.of();
      private List<String> contributors = List.of();
@@ -43,12 +43,12 @@
  
 +    @Override
 +    public boolean isMinewinterPlugin() {
-+        return this.minewinter;
++        return this.minewinterPlugin;
 +    }
 +
 +    @TestOnly
-+    public void setMinewinterPlugin(boolean minewinter) {
-+        this.minewinter = minewinter;
++    public void setMinewinterPlugin(boolean minewinterPlugin) {
++        this.minewinterPlugin = minewinterPlugin;
 +    }
 +
      @Override
